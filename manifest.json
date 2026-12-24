@@ -1,0 +1,8 @@
+{
+  "name": "Tariq Travel Database",
+  "short_name": "Tariq Travel",
+  "start_url": "/Tariq-travel/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b6e4f"
+}
