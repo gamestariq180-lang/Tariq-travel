@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#059669">
+  <title>Tariq Travel Database | طارق ٹریول ڈیٹا بیس</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #ecfdf5;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 50px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #fff;
+      padding: 18px 16px 26px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 6px 20px rgba(5, 150, 105, 0.25);
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 14px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.2px; }
+    .brand p { font-size: 0.85rem; opacity: 0.92; }
+    select#langSelect {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    select#langSelect option { color: #111827; background: #fff; }
+
+    /* Search Box */
+    .search-wrap { margin-top: 16px; }
+    #searchInput {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      outline: none;
+    }
+
+    /* Circular Icon Categories */
+    .icon-cats {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 18px 4px 8px;
+      scrollbar-width: none;
+    }
+    .icon-cats::-webkit-scrollbar { display: none; }
+    .icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 72px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.15s;
+    }
+    .icon-item:hover { transform: translateY(-2px); }
+    .icon-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      box-shadow: var(--shadow);
+      border: 2px solid transparent;
+      margin-bottom: 6px;
+      transition: 0.2s;
+    }
+    .icon-item.active .icon-circle {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .icon-item span { font-size: 0.76rem; font-weight: 600; text-align: center; line-height: 1.2; color: var(--muted); }
+    .icon-item.active span { color: var(--primary-dark); font-weight: 700; }
+
+    /* Region Filter Pills */
+    .pills { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px 14px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Service Cards Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .badge.region { background: #eff6ff; color: #1d4ed8; }
+    .card h3 { font-size: 1.08rem; font-weight: 800; color: var(--text); margin-top: 8px; }
+    .card p { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+    .tip {
+      font-size: 0.78rem;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 7px 10px;
+      border-radius: 10px;
+    }
+    .btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+
+    /* Quick Trust Bar */
+    .trust-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 22px 0;
+    }
+    .trust-box {
+      background: var(--surface);
+      padding: 12px 8px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .trust-box strong { display: block; font-size: 1.15rem; color: var(--primary-dark); }
+    .trust-box span { font-size: 0.76rem; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 0 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">
+        <h1 id="appTitle">طارق ٹریول ڈیٹا بیس</h1>
+        <p id="appSubtitle">فلائٹس، eSIM، ٹیکسی اور ٹورز ایک ہی جگہ</p>
+      </div>
+      <select id="langSelect" aria-label="Language">
+        <option value="ur">اردو</option>
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="tr">Türkçe</option>
+        <option value="hi">हिन्दी</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="zh">中文</option>
+      </select>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="فلائٹ، eSIM، ٹیکسی یا کمپنی تلاش کریں...">
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="icon-cats" id="categoryIcons"></div>
+  <div class="pills" id="regionPills"></div>
+
+  <div class="grid" id="servicesGrid"></div>
+
+  <div class="trust-bar">
+    <div class="trust-box"><strong>18+</strong><span id="t1">آفیشل پارٹنرز</span></div>
+    <div class="trust-box"><strong>8</strong><span id="t2">عالمی زبانیں</span></div>
+    <div class="trust-box"><strong>100%</strong><span id="t3">مفت استعمال</span></div>
+  </div>
+
+  <footer>
+    <p id="footerBrand">Created by Tariq Rauf (طارق رؤوف) • Tariq Travel Database</p>
+    <p id="disclosure" style="margin-top:4px;">شفافیت: کچھ لنکس سے ہمیں بغیر آپ کے اضافی خرچ کے چھوٹا کمیشن مل سکتا ہے۔</p>
+  </footer>
+</main>
+
+<script>
+const i18n = {
+  ur: { dir: 'rtl', title: 'طارق ٹریول ڈیٹا بیس', subtitle: 'فلائٹس، eSIM، ٹیکسی اور ٹورز ایک ہی جگہ', search: 'فلائٹ، eSIM، ٹیکسی یا کمپنی تلاش کریں...', cta: 'قیمت دیکھیں / بک کریں', tip: 'مشورہ: بہترین ریٹس کے لیے سفر سے 3–4 ہفتے پہلے بک کریں۔', t1: 'آفیشل پارٹنرز', t2: 'عالمی زبانیں', t3: 'مفت استعمال', disclosure: 'شفافیت: کچھ لنکس سے ہمیں بغیر آپ کے اضافی خرچ کے چھوٹا کمیشن مل سکتا ہے۔', cats: { All: 'سب', Flights: 'فلائٹس', eSIM: 'eSIM', Taxi: 'ٹیکسی', 'Car Rental': 'کار رینٹل', 'Tours & Tickets': 'ٹورز', 'Luggage Storage': 'سامان', 'Flight Compensation': 'معاوضہ' } },
+  en: { dir: 'ltr', title: 'Tariq Travel Database', subtitle: 'Flights, eSIM, Taxis & Tours in one place', search: 'Search flights, eSIM, taxi or brand...', cta: 'Check Price / Book Now', tip: 'Tip: Book 3–4 weeks early for best rates.', t1: 'Official Partners', t2: 'Global Languages', t3: 'Free to Use', disclosure: 'Disclosure: Some links may earn us a small commission at no extra cost to you.', cats: { All: 'All', Flights: 'Flights', eSIM: 'eSIM', Taxi: 'Taxi', 'Car Rental': 'Car Rental', 'Tours & Tickets': 'Tours', 'Luggage Storage': 'Luggage', 'Flight Compensation': 'Claims' } },
+  ar: { dir: 'rtl', title: 'قاعدة بيانات طارق للسفر', subtitle: 'طيران، شرائح eSIM، تاكسي وجولات في مكان واحد', search: 'ابحث عن طيران أو eSIM أو تاكسي...', cta: 'تحقق من السعر / احجز الآن', tip: 'نصيحة: احجز قبل 3–4 أسابيع للحصول على أفضل الأسعار.', t1: 'شركاء رسميون', t2: 'لغات عالمية', t3: 'مجاني تماماً', disclosure: 'شفافية: قد نحصل على عمولة صغيرة من بعض الروابط دون تكلفة إضافية عليك.', cats: { All: 'الكل', Flights: 'طيران', eSIM: 'eSIM', Taxi: 'تاكسي', 'Car Rental': 'سيارات', 'Tours & Tickets': 'جولات', 'Luggage Storage': 'أمتعة', 'Flight Compensation': 'تعويضات' } },
+  tr: { dir: 'ltr', title: 'Tariq Seyahat Veritabanı', subtitle: 'Uçuşlar, eSIM, Taksi ve Turlar tek yerde', search: 'Uçuş, eSIM, taksi veya marka ara...', cta: 'Fiyat Gör / Rezerve Et', tip: 'İpucu: En iyi fiyatlar için 3–4 hafta önceden rezervasyon yapın.', t1: 'Resmi Ortaklar', t2: 'Dünya Dili', t3: 'Ücretsiz', disclosure: 'Bilgi: Bazı bağlantılardan ek ücret olmadan küçük bir komisyon kazanabiliriz.', cats: { All: 'Tümü', Flights: 'Uçuş', eSIM: 'eSIM', Taxi: 'Taksi', 'Car Rental': 'Araç', 'Tours & Tickets': 'Turlar', 'Luggage Storage': 'Bagaj', 'Flight Compensation': 'Tazminat' } },
+  hi: { dir: 'ltr', title: 'तारिक ट्रैवल डेटाबेस', subtitle: 'फ्लाइट्स, eSIM, टैक्सी और टूर एक ही जगह', search: 'फ्लाइट, eSIM, टैक्सी खोजें...', cta: 'कीमत देखें / बुक करें', tip: 'सुझाव: बेहतर कीमतों के लिए 3–4 सप्ताह पहले बुक करें।', t1: 'पार्टनर्स', t2: 'भाषाएं', t3: 'मुफ्त', disclosure: 'कुछ लिंक से बिना आपके अतिरिक्त खर्च के हमें छोटा कमीशन मिल सकता है।', cats: { All: 'सभी', Flights: 'फ्लाइट', eSIM: 'eSIM', Taxi: 'टैक्सी', 'Car Rental': 'कार', 'Tours & Tickets': 'टूर', 'Luggage Storage': 'सामान', 'Flight Compensation': 'मुआवजा' } },
+  fr: { dir: 'ltr', title: 'Base Voyage Tariq', subtitle: 'Vols, eSIM, Taxis et Visites au même endroit', search: 'Rechercher vols, eSIM, taxi...', cta: 'Voir prix / Réserver', tip: 'Conseil : Réservez 3–4 semaines à l’avance.', t1: 'Partenaires', t2: 'Langues', t3: 'Gratuit', disclosure: 'Certains liens peuvent générer une petite commission sans frais pour vous.', cats: { All: 'Tout', Flights: 'Vols', eSIM: 'eSIM', Taxi: 'Taxi', 'Car Rental': 'Auto', 'Tours & Tickets': 'Visites', 'Luggage Storage': 'Bagages', 'Flight Compensation': 'Claims' } },
+  es: { dir: 'ltr', title: 'Base Viajes Tariq', subtitle: 'Vuelos, eSIM, Taxis y Tours en un solo lugar', search: 'Buscar vuelos, eSIM, taxi...', cta: 'Ver precio / Reservar', tip: 'Consejo: Reserva con 3–4 semanas de anticipación.', t1: 'Socios', t2: 'Idiomas', t3: 'Gratis', disclosure: 'Algunos enlaces pueden generar una pequeña comisión sin costo extra.', cats: { All: 'Todo', Flights: 'Vuelos', eSIM: 'eSIM', Taxi: 'Taxi', 'Car Rental': 'Autos', 'Tours & Tickets': 'Tours', 'Luggage Storage': 'Equipaje', 'Flight Compensation': 'Reclamos' } },
+  zh: { dir: 'ltr', title: '塔里克旅游数据库', subtitle: '一站式机票、eSIM、接送机与门票', search: '搜索机票、eSIM、接送机...', cta: '查看价格 / 预订', tip: '提示：建议提前 3–4 周预订以获取低价。', t1: '合作平台', t2: '种语言', t3: '免费使用', disclosure: '部分链接可能为我们带来少量佣金，不会增加您的费用。', cats: { All: '全部', Flights: '机票', eSIM: 'eSIM', Taxi: '接送', 'Car Rental': '租车', 'Tours & Tickets': '门票', 'Luggage Storage': '寄存', 'Flight Compensation': '赔付' } }
+};
+
+const catMeta = [
+  { key: 'All', icon: '🌍' },
+  { key: 'Flights', icon: '✈️' },
+  { key: 'eSIM', icon: '📶' },
+  { key: 'Taxi', icon: '🚖' },
+  { key: 'Car Rental', icon: '🚗' },
+  { key: 'Tours & Tickets', icon: '🎟️' },
+  { key: 'Luggage Storage', icon: '🧳' },
+  { key: 'Flight Compensation', icon: '⚖️' }
+];
+
+const regions = ['All', 'GLOBAL', 'KSA-PK', 'UAE-KSA'];
+
+const services = [
+  { name: 'Compensair', cat: 'Flight Compensation', region: 'KSA-PK', link: 'https://compensair.tpx.gr/h3E7WO1G', tr: 'Geciken ve iptal edilen uçuşlar için tazminat', ur: 'لیٹ یا منسوخ شدہ فلائٹس کے لیے معاوضہ کلیم کریں', en: 'Compensation for delayed & cancelled flights', ar: 'تعويض عن الرحلات المتأخرة والملغاة' },
+  { name: 'Yesim', cat: 'eSIM', region: 'GLOBAL', link: 'https://yesim.tpx.gr/Hb38mEQj', tr: "Dubai, Suudi Arabistan ve dünya geneli için seyahat eSIM'i", ur: 'دبئی، سعودی عرب اور دنیا بھر کے لیے ٹریول eSIM', en: 'Travel eSIM for Dubai, Saudi Arabia & worldwide', ar: 'شريحة eSIM للسفر إلى دبي والسعودية والعالم' },
+  { name: 'Kiwitaxi', cat: 'Taxi', region: 'UAE-KSA', link: 'https://kiwitaxi.tpx.gr/f86SuzKC', tr: 'Dubai ve Suudi Arabistan havalimanı taksi transferleri', ur: 'دبئی اور سعودی عرب ایئرپورٹ ٹیکسی ٹرانسفر', en: 'Airport taxi transfers in Dubai & Saudi Arabia', ar: 'توصيل تاكسي المطار في دبي والسعودية' },
+  { name: 'Localrent', cat: 'Car Rental', region: 'GLOBAL', link: 'https://localrent.tpx.gr/I8Uw6LKn', tr: 'Dubai, Suudi Arabistan ve dünya genelinde araç kiralama', ur: 'دبئی، سعودی عرب اور دنیا بھر میں کار رینٹل', en: 'Car rental in Dubai, Saudi Arabia & worldwide', ar: 'تأجير السيارات في دبي والسعودية والعالم' },
+  { name: 'Welcome Pickups', cat: 'Taxi', region: 'GLOBAL', link: 'https://tpx.gr/gCZUIc76', tr: 'Özel havalimanı transferleri ve şoförlü hizmet', ur: 'نجی ایئرپورٹ ٹرانسفر اور ڈرائیور سروس', en: 'Private airport transfers & chauffeur service', ar: 'توصيل خاص من المطار مع سائق' },
+  { name: 'Tiqets', cat: 'Tours & Tickets', region: 'GLOBAL', link: 'https://tiqets.tpx.gr/HeH7td3a', tr: 'Turlar, turistik yerler ve sıra beklemeden giriş biletleri', ur: 'ٹورز، تفریحی مقامات اور فوری انٹری ٹکٹس', en: 'Tours, attractions & skip-the-line tickets', ar: 'جولات ومعالم سياحية وتذاكر دخول مباشرة' },
+  { name: 'Kiwi.com', cat: 'Flights', region: 'GLOBAL', link: 'https://kiwi.tpx.gr/vuaVggye', tr: 'Dünya genelinde ucuz uçak bileti ve fırsatlar', ur: 'دنیا بھر کے لیے سستے فلائٹ ٹکٹس اور ڈیلز', en: 'Cheap flight tickets & deals worldwide', ar: 'تذاكر طيران رخيصة وعروض حول العالم' },
+  { name: 'Airalo', cat: 'eSIM', region: 'GLOBAL', link: 'https://airalo.tpx.gr/e5fFrrjQ', tr: "200'den fazla ülke için küresel seyahat eSIM'i", ur: '200 سے زائد ممالک کے لیے گلوبل ٹریول eSIM', en: 'Global travel eSIM for 200+ countries', ar: 'شريحة eSIM عالمية لأكثر من 200 دولة' },
+  { name: 'Radical Storage', cat: 'Luggage Storage', region: 'GLOBAL', link: 'https://radicalstorage.tpx.gr/wfERed6v', tr: 'Havalimanı ve şehir merkezi yakınında güvenli bagaj emaneti', ur: 'ایئرپورٹ اور شہر کے قریب محفوظ سامان اسٹوریج', en: 'Safe luggage storage near airports & city centers', ar: 'تخزين آمن للأمتعة قرب المطارات ومراكز المدن' },
+  { name: 'Aviasales', cat: 'Flights', region: 'GLOBAL', link: 'https://aviasales.tpx.gr/xNTU5RBH', tr: 'Dünya genelinde ucuz uçak biletlerini arayın ve karşılaştırın', ur: 'دنیا بھر کی سستی فلائٹس تلاش اور موازنہ کریں', en: 'Search & compare cheap flights worldwide', ar: 'ابحث وقارن أسعار تذاكر الطيران حول العالم' },
+  { name: 'GigSky', cat: 'eSIM', region: 'GLOBAL', link: 'https://gigsky.tpx.gr/gApHigJB', tr: "190'dan fazla ülke için küresel seyahat eSIM'i ve mobil veri", ur: '190 سے زائد ممالک کے لیے ٹریول eSIM اور ڈیٹا', en: 'Global travel eSIM & mobile data for 190+ countries', ar: 'شريحة eSIM وبيانات جوال لأكثر من 190 دولة' },
+  { name: 'GetTransfer.com', cat: 'Taxi', region: 'GLOBAL', link: 'https://gettransfer.tpx.gr/inpcs6yA', tr: 'Dünya çapında havalimanı transferleri ve özel şoförler', ur: 'دنیا بھر میں ایئرپورٹ ٹرانسفر اور نجی ڈرائیورز', en: 'Airport transfers & private drivers worldwide', ar: 'توصيل مطار وسائقين خاصين حول العالم' },
+  { name: 'GetRentacar.com', cat: 'Car Rental', region: 'GLOBAL', link: 'https://getrentacar.tpx.gr/kR8bzbtk', tr: 'Dünya çapında en iyi fiyatlarla uygun araç kiralama', ur: 'دنیا بھر میں بہترین قیمت پر کار رینٹل', en: 'Affordable car rental at best prices worldwide', ar: 'تأجير سيارات بأسعار مناسبة حول العالم' },
+  { name: 'AirHelp', cat: 'Flight Compensation', region: 'GLOBAL', link: 'https://airhelp.tpx.gr/wXBegmux', tr: 'Geciken veya iptal edilen uçuşlar için tazminat talep edin', ur: 'لیٹ یا منسوخ شدہ فلائٹ پر معاوضہ کلیم کریں', en: 'Claim compensation for delayed or cancelled flights', ar: 'اطلب تعويضاً عن الرحلات المتأخرة أو الملغاة' },
+  { name: 'WeGoTrip', cat: 'Tours & Tickets', region: 'GLOBAL', link: 'https://wegotrip.tpx.gr/oEblDYhT', tr: 'Müze biletleri, rehbersiz turlar ve sesli rehberler', ur: 'میوزیم ٹکٹس اور آڈیو گائیڈڈ ٹورز', en: 'Museum tickets & self-guided audio tours', ar: 'تذاكر المتاحف والجولات الصوتية الذاتية' },
+  { name: 'intui.travel', cat: 'Taxi', region: 'GLOBAL', link: 'https://intui.tpx.gr/AfLUgYVI', tr: 'Dünya çapında havalimanı transferleri ve servis hizmetleri', ur: 'دنیا بھر میں ایئرپورٹ ٹرانسفر اور شٹل سروس', en: 'Airport transfers & shuttle services worldwide', ar: 'خدمات توصيل المطار والنقل حول العالم' },
+  { name: 'Klook', cat: 'Tours & Tickets', region: 'GLOBAL', link: 'https://klook.tpx.gr/nZYE0zvX', tr: 'Turlar, aktivite biletleri, ulaşım ve seyahat deneyimleri', ur: 'ٹورز، ایکٹیوٹی ٹکٹس اور سفری تجربات', en: 'Tours, activity tickets & travel experiences', ar: 'جولات وتذاكر أنشطة وتجارب سفر' },
+  { name: 'Go City', cat: 'Tours & Tickets', region: 'GLOBAL', link: 'https://gocity.tpx.gr/pT90w4Pm', tr: 'Her şey dahil şehir gezi kartları ve aktivite biletleri', ur: 'آل ان ون سٹی پاس اور ایکٹیوٹی ٹکٹس', en: 'All-inclusive city passes & attraction tickets', ar: 'بطاقات دخول شاملة للمدن والمعالم السياحية' }
+];
+
+let currentLang = 'ur';
+let currentCat = 'All';
+let currentRegion = 'All';
+
+const langSelect = document.getElementById('langSelect');
+const searchInput = document.getElementById('searchInput');
+const categoryIcons = document.getElementById('categoryIcons');
+const regionPills = document.getElementById('regionPills');
+const servicesGrid = document.getElementById('servicesGrid');
+
+function render() {
+  const t = i18n[currentLang];
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = t.dir;
+
+  document.getElementById('appTitle').textContent = t.title;
+  document.getElementById('appSubtitle').textContent = t.subtitle;
+  searchInput.placeholder = t.search;
+  document.getElementById('t1').textContent = t.t1;
+  document.getElementById('t2').textContent = t.t2;
+  document.getElementById('t3').textContent = t.t3;
+  document.getElementById('disclosure').textContent = t.disclosure;
+
+  categoryIcons.innerHTML = catMeta.map(m => `
+    <button class="icon-item ${currentCat === m.key ? 'active' : ''}" onclick="setCat('${m.key}')">
+      <div class="icon-circle">${m.icon}</div>
+      <span>${t.cats[m.key] || m.key}</span>
+    </button>
+  `).join('');
+
+  regionPills.innerHTML = regions.map(r => `
+    <button class="pill ${currentRegion === r ? 'active' : ''}" onclick="setRegion('${r}')">${r === 'All' ? t.cats.All : r}</button>
+  `).join('');
+
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = services.filter(s => {
+    const matchCat = currentCat === 'All' || s.cat === currentCat;
+    const matchReg = currentRegion === 'All' || s.region === currentRegion;
+    const desc = (s[currentLang] || s.en).toLowerCase();
+    const matchSearch = !q || s.name.toLowerCase().includes(q) || desc.includes(q) || s.cat.toLowerCase().includes(q);
+    return matchCat && matchReg && matchSearch;
+  });
+
+  servicesGrid.innerHTML = filtered.map(s => `
+    <div class="card">
+      <div>
+        <div class="card-top">
+          <span class="badge">${t.cats[s.cat] || s.cat}</span>
+          <span class="badge region">${s.region}</span>
+        </div>
+        <h3>${s.name}</h3>
+        <p>${s[currentLang] || s.en}</p>
+      </div>
+      <div class="tip">${t.tip}</div>
+      <a class="btn" href="${s.link}" target="_blank" rel="noopener noreferrer">${t.cta}</a>
+    </div>
+  `).join('');
+}
+
+window.setCat = (c) => { currentCat = c; render(); };
+window.setRegion = (r) => { currentRegion = r; render(); };
+langSelect.addEventListener('change', (e) => { currentLang = e.target.value; render(); });
+searchInput.addEventListener('input', render);
+
+render();
+</script>
+</body>
+</html>
